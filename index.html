@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>规则之外 - AI互动怪谈</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#090d12;color:#e8e8e8;
+ font-family:"Microsoft YaHei",sans-serif;
+ display:flex;align-items:center;justify-content:center;
+ padding:24px;
+}
+.container{
+ width:100%;max-width:760px;background:#111820;
+ border:1px solid #35404a;border-radius:16px;
+ padding:38px;box-shadow:0 0 60px #000;
+}
+.tag{color:#b94b4b;letter-spacing:4px;font-size:12px}
+h1{font-size:46px;letter-spacing:8px;margin:24px 0 12px}
+.subtitle{color:#89939d;letter-spacing:3px}
+.line{height:1px;background:#35404a;margin:28px 0}
+.story{line-height:2;color:#c2c9cf;font-size:15px}
+.warning{color:#d76b6b;background:#28191b;padding:16px;border-left:3px solid #bd4545;margin:24px 0;line-height:1.8}
+button{
+ background:#8f3035;color:white;border:0;border-radius:7px;
+ padding:14px 24px;font-size:15px;cursor:pointer;
+}
+button:hover{background:#b34449}
+.choice{
+ display:block;width:100%;text-align:left;margin:12px 0;
+ background:#202a33;border:1px solid #46525d;
+}
+.choice:hover{background:#35424e}
+.status{display:flex;gap:20px;flex-wrap:wrap;color:#aab4be;font-size:13px}
+#game{display:none}
+#output{line-height:2;white-space:pre-line;margin:24px 0}
+footer{text-align:center;color:#58636d;font-size:12px;margin-top:30px}
+@media(max-width:550px){.container{padding:22px}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<main class="container">
+  <div class="tag">AN INTERACTIVE HORROR STORY</div>
+  <section id="home">
+    <h1>规则之外</h1>
+    <div class="subtitle">RULES BEYOND THE WORLD</div>
+    <div class="line"></div>
+    <p class="story">
+      欢迎接手这家网店。<br><br>
+      上一任商家失踪了。<br>
+      平台给你留下了一份经营守则。<br>
+      请认真阅读每一条规则。<br><br>
+      有些规则是为了保护你。<br>
+      有些规则，是为了不让你发现真相。
+    </p>
+    <div class="warning">
+      警告：本游戏包含恐怖、悬疑及规则怪谈内容。<br>
+      请勿将游戏中的虚构规则当作真实平台政策。
+    </div>
+    <button onclick="startGame()">开始游戏</button>
+  </section>
+
+  <section id="game">
+    <div class="status">
+      <span>生命：<b id="hp">100</b></span>
+      <span>理智：<b id="san">100</b></span>
+      <span>违规：<b id="bad">0</b></span>
+      <span>线索：<b id="clue">0</b></span>
+    </div>
+    <div class="line"></div>
+    <div class="tag">第一章 · 凌晨三点的订单</div>
+    <h2 id="sceneTitle">凌晨 02:59</h2>
+    <div id="output"></div>
+    <div id="choices"></div>
+  </section>
+  <footer>RULES BEYOND THE WORLD · 虚构互动游戏</footer>
+</main>
+<script>
+let hp=100,san=100,bad=0,clue=0;
+function startGame(){
+ document.getElementById("home").style.display="none";
+ document.getElementById("game").style.display="block";
+ showScene();
+}
+function update(){
+ document.getElementById("hp").textContent=hp;
+ document.getElementById("san").textContent=san;
+ document.getElementById("bad").textContent=bad;
+ document.getElementById("clue").textContent=clue;
+}
+function showScene(){
+ document.getElementById("sceneTitle").textContent="凌晨 02:59";
+ document.getElementById("output").textContent=
+ "你接手了一家陌生的网店。\n\n电脑屏幕上出现一条新订单。\n\n订单编号：000001\n商品：未知\n买家昵称：空白\n订单金额：0.01元\n收货地址：你的办公室\n\n订单备注：老板，这次不要再把我退回去了。\n\n你准备怎么做？";
+ let choices=[
+ ["A. 查看订单详情",()=>{san-=10;clue++;result("你看见订单创建时间是昨天凌晨03:17。屏幕突然闪烁了一下。");}],
+ ["B. 联系平台客服",()=>{clue++;result("客服回答：您是本店唯一登记经营者。但客服接着说：这条规定，我们已经提醒过您很多次了。");}],
+ ["C. 立即关闭电脑",()=>{san-=5;result("电脑关闭了。但你的手机突然亮起，商家工作台仍在运行。");}],
+ ["D. 不理会订单",()=>{result("你决定暂时不碰订单。办公室的灯忽然暗了一下。");}]
+ ];
+ renderChoices(choices);
+}
+function renderChoices(items){
+ const box=document.getElementById("choices");
+ box.innerHTML="";
+ items.forEach(item=>{
+  const b=document.createElement("button");
+  b.className="choice";
+  b.textContent=item[0];
+  b.onclick=item[1];
+  box.appendChild(b);
+ });
+}
+function result(message){
+ update();
+ document.getElementById("output").textContent=message;
+ renderChoices([
+  ["继续调查",()=>showNext()],
+  ["查看当前状态",()=>{update();}]
+ ]);
+}
+function showNext(){
+ document.getElementById("sceneTitle").textContent="新的异常";
+ document.getElementById("output").textContent=
+ "手机收到一条未知消息：\n\n不要相信凌晨三点之后出现的订单。\n\n你听见办公室门外传来了敲门声。\n\n咚。咚。咚。";
+ renderChoices([
+  ["查看猫眼",()=>result("猫眼里一片漆黑。你听见门外有人轻声说：我知道你在里面。")],
+  ["询问门外是谁",()=>result("门外传来一个熟悉的声音：我是上一任商家。")],
+  ["保持安静",()=>result("敲门声停止了。但手机屏幕上出现了一行字：他已经进来了。")]
+ ]);
+}
+</script>
+</body>
+</html>
